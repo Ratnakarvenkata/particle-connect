@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#050914" />
+    <meta name="description" content="Portfolio of Malladi Venkata Ratnakar, creative technologist working with real-time graphics, generative systems and interaction design." />
+    <link rel="icon" href="data:," />
+    <title>Malladi Venkata Ratnakar — Creative Technologist</title>
+    <!-- Loader: inline so it paints before the JS/CSS bundle arrives. Removed by src/loader.js. -->
+    <style>
+      .loader {
+        position: fixed; inset: 0; z-index: 9999;
+        display: grid; place-items: center;
+        background: radial-gradient(ellipse at center, #151744 0%, #050914 62%);
+        color: #eaf6ff;
+        font-family: 'Space Grotesk', system-ui, sans-serif;
+        transition: opacity 0.7s ease, visibility 0s linear 0.7s;
+      }
+      .loader.is-done { opacity: 0; visibility: hidden; }
+      html.is-loading, html.is-loading body { overflow: hidden; }
+      .loader__inner { display: grid; justify-items: center; gap: 28px; }
+      .loader__word {
+        margin: 0; display: flex; gap: 0.08em;
+        font-size: clamp(36px, 8vw, 88px); font-weight: 700; letter-spacing: 0.04em; line-height: 1;
+      }
+      .loader__word span {
+        display: inline-block; opacity: 0.18;
+        animation: loader-letter 1.8s ease-in-out infinite;
+        animation-delay: calc(var(--i) * 0.12s);
+        text-shadow: 0 0 24px currentColor;
+      }
+      .loader__bar {
+        position: relative; width: min(220px, 50vw); height: 2px; overflow: hidden;
+        background: rgba(114, 207, 255, 0.14); border-radius: 2px;
+      }
+      .loader__bar::after {
+        content: ''; position: absolute; inset: 0; width: 40%;
+        background: linear-gradient(90deg, transparent, #49a8ff, #a78bfa, #e879f9, #fb923c, transparent);
+        animation: loader-bar 1.4s ease-in-out infinite;
+      }
+      .loader__text {
+        margin: 0; font-size: 12px; letter-spacing: 0.3em; text-transform: uppercase;
+        color: rgba(234, 246, 255, 0.38);
+      }
+      @keyframes loader-letter {
+        0%, 100% { opacity: 0.18; transform: translateY(0); }
+        40% { opacity: 1; transform: translateY(-0.08em); }
+      }
+      @keyframes loader-bar {
+        from { transform: translateX(-100%); }
+        to { transform: translateX(250%); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .loader__word span { animation: none; opacity: 1; text-shadow: none; }
+        .loader__bar::after { animation: none; width: 100%; opacity: 0.5; }
+        .loader { transition: none; }
+      }
+    </style>
+    <script>document.documentElement.classList.add('is-loading');</script>
+  </head>
+  <body>
+    <!-- ============ LOADER ============ -->
+    <div class="loader" id="loader" role="status" aria-live="polite">
+      <div class="loader__inner">
+        <p class="loader__word" aria-hidden="true"><span style="--i:0;color:#49A8FF">C</span><span style="--i:1;color:#818CF8">O</span><span style="--i:2;color:#A78BFA">N</span><span style="--i:3;color:#E879F9">N</span><span style="--i:4;color:#FB7185">E</span><span style="--i:5;color:#FB923C">C</span><span style="--i:6;color:#FBBF24">T</span></p>
+        <div class="loader__bar" aria-hidden="true"></div>
+        <p class="loader__text">Loading</p>
+      </div>
+    </div>
+    <!-- ============ HERO: CONNECT ============ -->
+    <header class="hero" id="top">
+      <h1 class="sr-only">Malladi Venkata Ratnakar — Creative Technologist</h1>
+      <div class="hero__stage" id="stage"></div>
+
+      <p class="hint" id="hint">Move to disturb · Hold to attract · Click to transform</p>
+      <a class="scroll-cue" href="#about" aria-label="Scroll to About">
+        <span>Scroll</span>
+        <span class="scroll-cue__line" aria-hidden="true"></span>
+      </a>
+
+      <div class="fallback" role="img" aria-label="CONNECT">
+        <div>
+          <p class="fallback__word">CONNECT</p>
+          <p class="fallback__note" id="fallback-note">This piece needs WebGL2.</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="sections">
+      <!--
+        Every section uses the same split layout:
+        left  = index + heading (sticky on desktop)
+        right = description
+      -->
+
+      <!-- 01 ABOUT -->
+      <section class="split" id="about" aria-labelledby="about-title">
+        <div class="split__left">
+          <p class="split__index">01 — About</p>
+          <h2 class="split__title" id="about-title">Systems that feel <em class="hl">alive.</em></h2>
+        </div>
+        <div class="split__right">
+          <p class="lead">
+            I'm Malladi Venkata Ratnakar, a creative technologist who builds interactive experiences where code,
+            motion and design meet: real-time graphics, generative systems and interfaces that respond
+            to people.
+          </p>
+          <p>
+            My work sits between engineering and art direction. I care about the details you feel
+            before you notice them: how a particle settles, how a transition breathes, how an interface
+            answers a touch.
+          </p>
+          <dl class="facts">
+            <div><dt>Focus</dt><dd>WebGL · GLSL · Interaction</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- 02 APPROACH -->
+      <section class="split" id="approach" aria-labelledby="approach-title">
+        <div class="split__left">
+          <p class="split__index">02 — Approach</p>
+          <h2 class="split__title" id="approach-title">From individual parts to <em class="hl">collective behaviour.</em></h2>
+        </div>
+        <div class="split__right">
+          <p class="lead">
+            The CONNECT piece above is how I like to work: start with simple rules, let relationships
+            form, and shape the result until it reads clearly and feels intentional.
+          </p>
+          <ol class="steps">
+            <li>
+              <h3>Understand</h3>
+              <p>Find the one idea the experience must communicate, and the constraints it must respect: devices, performance, accessibility.</p>
+            </li>
+            <li>
+              <h3>Prototype</h3>
+              <p>Build rough, running sketches early. Motion and interaction can't be judged from static frames.</p>
+            </li>
+            <li>
+              <h3>Refine</h3>
+              <p>Tune timing, density and response until the piece is both expressive and readable.</p>
+            </li>
+            <li>
+              <h3>Ship</h3>
+              <p>Profile, add fallbacks, test on real hardware, and document it so others can maintain it.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- 03 EXPERTISE -->
+      <section class="split" id="expertise" aria-labelledby="expertise-title">
+        <div class="split__left">
+          <p class="split__index">03 — Expertise</p>
+          <h2 class="split__title" id="expertise-title">Tools I <em class="hl">think in.</em></h2>
+        </div>
+        <div class="split__right">
+          <p class="lead">
+            A technical foundation in real-time rendering, paired with a designer's eye for composition
+            and motion.
+          </p>
+          <div class="skills">
+            <div class="skills__group">
+              <h3>Real-time graphics</h3>
+              <ul>
+                <li>Three.js &amp; WebGL2</li>
+                <li>GLSL shaders</li>
+                <li>GPGPU simulation</li>
+              </ul>
+            </div>
+            <div class="skills__group">
+              <h3>Interaction</h3>
+              <ul>
+                <li>Pointer &amp; touch physics</li>
+                <li>Motion design</li>
+                <li>Generative systems</li>
+              </ul>
+            </div>
+            <div class="skills__group">
+              <h3>Engineering</h3>
+              <ul>
+                <li>JavaScript / TypeScript</li>
+                <li>Vite, modern tooling</li>
+                <li>Performance profiling</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 SELECTED WORK -->
+      <section class="split" id="work" aria-labelledby="work-title">
+        <div class="split__left">
+          <p class="split__index">04 — Selected Work</p>
+          <h2 class="split__title" id="work-title">Experiments and <em class="hl">commissions.</em></h2>
+        </div>
+        <div class="split__right">
+          <ul class="work">
+            <li class="work__item">
+              <a href="#top" class="work__link">
+                <span class="work__year">2026</span>
+                <span class="work__name">Particle Intelligence — CONNECT</span>
+                <span class="work__meta">Three.js · GLSL · GPGPU</span>
+              </a>
+              <p class="work__desc">Living typography: thousands of particles assemble into a word, react to touch and form a network.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 05 CONTACT -->
+      <section class="split split--contact" id="contact" aria-labelledby="contact-title">
+        <div class="split__left">
+          <p class="split__index">05 — Contact</p>
+          <h2 class="split__title" id="contact-title">Let's <em class="hl">connect.</em></h2>
+        </div>
+        <div class="split__right">
+          <p class="lead">
+            Have an installation, launch or experiment in mind? I'm open to commissions, collaborations
+            and roles where technology meets craft.
+          </p>
+          <ul class="contact__links">
+            <li><a href="https://github.com/Ratnakarvenkata" target="_blank" rel="noopener">GitHub</a></li>
+            <li><a href="https://www.linkedin.com/in/ratnakarmv/" target="_blank" rel="noopener">LinkedIn</a></li>
+            <li><a href="https://www.upwork.com/freelancers/~01f4064641cb45bc68" target="_blank" rel="noopener">Upwork</a></li>
+          </ul>
+        </div>
+
+        <!-- Solar system: the particles that wrote "Let's connect." fall here and orbit
+             (sun, orbit paths, asteroid belt, stars; planets can be re-enabled in config.js → SOLAR.showPlanets). -->
+        <div class="solar" id="solar" role="img" aria-label="The word CONNECT, one theme colour per letter, at the centre of orbit paths and an asteroid belt in deep space">
+          <span class="solar__label" hidden></span>
+          <nav class="solar__nav" aria-label="Sections">
+            <a href="#about">About</a>
+            <a href="#approach">Approach</a>
+            <a href="#expertise">Expertise</a>
+            <a href="#work">Selected Work</a>
+            <a href="#top">Back to CONNECT</a>
+          </nav>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>© <span id="year">2026</span> Malladi Venkata Ratnakar</p>
+      <a href="#top">Back to top ↑</a>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

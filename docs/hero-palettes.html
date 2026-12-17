@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CONNECT hero — colour options</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: 48px clamp(16px, 4vw, 56px) 64px; background: #03050c; color: #eaf6ff; font-family: 'Space Grotesk', system-ui, sans-serif; }
+  h1 { margin: 0 0 6px; font-size: clamp(26px, 3vw, 38px); letter-spacing: -0.02em; }
+  .intro { margin: 0 0 36px; max-width: 72ch; color: rgba(234,246,255,.62); line-height: 1.6; }
+  .opt { margin-bottom: 44px; }
+  .opt__head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 6px; }
+  .opt__name { margin: 0; font-size: 21px; }
+  .opt__tag { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: rgba(234,246,255,.45); }
+  .opt__story { margin: 0 0 12px; max-width: 78ch; color: rgba(234,246,255,.62); line-height: 1.55; }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 340; border-radius: 10px; border: 1px solid rgba(234,246,255,.08); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; font: 12px/1.4 ui-monospace, Menlo, monospace; color: rgba(234,246,255,.6); }
+  .chip i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; vertical-align: -1px; margin-right: 6px; }
+</style>
+</head>
+<body>
+  <h1>Hero colour options</h1>
+  <p class="intro">Each preview draws CONNECT the way the hero does: about 3,500 particles sampled from Space Grotesk, linked to near neighbours, with additive glow. This is a still approximation of the live piece. The sections below the hero already use the Sunset journey (indigo → violet → magenta → rose → amber).</p>
+
+  <section class="opt"><div class="opt__head"><h2 class="opt__name">1 · Electric</h2><span class="opt__tag">Current</span></div>
+    <p class="opt__story">What the hero uses now: mostly white particles with sky and blue accents on a navy glow. Calm and precise, but it doesn't hint at the colour journey below.</p>
+    <canvas data-opt="electric" width="1200" height="340"></canvas><div class="chips" data-chips="electric"></div></section>
+
+  <section class="opt"><div class="opt__head"><h2 class="opt__name">2 · Sunset spectrum</h2><span class="opt__tag">Most radiant</span></div>
+    <p class="opt__story">Each particle takes its colour from its position in the word: C is blue and T is amber, passing through indigo, violet, magenta and rose. The word previews the whole page journey before you scroll.</p>
+    <canvas data-opt="spectrum" width="1200" height="340"></canvas><div class="chips" data-chips="spectrum"></div></section>
+
+  <section class="opt"><div class="opt__head"><h2 class="opt__name">3 · Aurora core</h2><span class="opt__tag">Recommended</span></div>
+    <p class="opt__story">Blue stays dominant (white, sky, blue), with indigo and a few magenta particles mixed through and a slightly violet glow behind. It feels like the blue hero, but leads naturally into the indigo About section.</p>
+    <canvas data-opt="aurora" width="1200" height="340"></canvas><div class="chips" data-chips="aurora"></div></section>
+
+  <section class="opt"><div class="opt__head"><h2 class="opt__name">4 · Twilight</h2><span class="opt__tag">Moody, warm sparks</span></div>
+    <p class="opt__story">A deeper indigo-black background with lavender-white particles, violet and magenta accents, and rare amber sparks. More atmospheric and less "tech blue".</p>
+    <canvas data-opt="twilight" width="1200" height="340"></canvas><div class="chips" data-chips="twilight"></div></section>
+
+<script>
+const OPTIONS = {
+  electric: { bg: '#050914', glow: '#0d1a33', mix: [['#EAF6FF', .62], ['#72CFFF', .28], ['#49A8FF', .10]], line: ['#EAF6FF', '#72CFFF'] },
+  spectrum: { bg: '#050914', glow: '#140f33', ramp: ['#49A8FF', '#818CF8', '#A78BFA', '#E879F9', '#FB7185', '#FBBF24'], whiten: .25 },
+  aurora:   { bg: '#050914', glow: '#151744', mix: [['#EAF6FF', .48], ['#72CFFF', .24], ['#818CF8', .18], ['#E879F9', .10]], line: ['#72CFFF', '#818CF8'] },
+  twilight: { bg: '#07061a', glow: '#22134a', mix: [['#F1EDFF', .58], ['#A78BFA', .26], ['#E879F9', .11], ['#FBBF24', .05]], line: ['#C4B5FD', '#E879F9'] },
+};
+
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const mixRgb = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+
+function rampAt(ramp, t) {
+  const s = Math.min(.9999, Math.max(0, t)) * (ramp.length - 1);
+  const i = Math.floor(s);
+  return mixRgb(hex(ramp[i]), hex(ramp[i + 1]), s - i);
+}
+
+function samplePoints(W, H) {
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  let size = 210; g.font = `700 ${size}px "Space Grotesk"`;
+  const tw = g.measureText('CONNECT').width + size * 0.035 * 6;
+  size = size * (W * 0.72) / tw; g.font = `700 ${size}px "Space Grotesk"`;
+  const chars = [...'CONNECT']; const track = size * 0.035;
+  const widths = chars.map((ch) => g.measureText(ch).width);
+  const total = widths.reduce((a, b) => a + b, 0) + track * 6;
+  g.fillStyle = '#fff'; g.textBaseline = 'middle';
+  let x = (W - total) / 2; chars.forEach((ch, i) => { g.fillText(ch, x, H / 2 + size * 0.04); x += widths[i] + track; });
+  const d = g.getImageData(0, 0, W, H).data;
+  const r = rng(20261201); const pts = []; const step = 5.2;
+  let minX = W, maxX = 0;
+  for (let y = 0; y < H; y += step) for (let xx = 0; xx < W; xx += step) {
+    const px = xx + r() * step, py = y + r() * step;
+    if (d[((py | 0) * W + (px | 0)) * 4 + 3] > 128) { pts.push({ x: px, y: py, s: r(), z: r() }); if (px < minX) minX = px; if (px > maxX) maxX = px; }
+  }
+  pts.forEach((p) => { p.u = (p.x - minX) / (maxX - minX); });
+  return pts;
+}
+
+function colourFor(opt, p) {
+  if (opt.ramp) return mixRgb(rampAt(opt.ramp, p.u + (p.s - .5) * .06), [255, 255, 255], opt.whiten * (p.z > .7 ? 1.6 : 1));
+  let acc = 0; for (const [c, w] of opt.mix) { acc += w; if (p.s <= acc) return hex(c); }
+  return hex(opt.mix[0][0]);
+}
+
+function draw(canvas, name, pts) {
+  const opt = OPTIONS[name]; const W = canvas.width, H = canvas.height; const g = canvas.getContext('2d');
+  g.fillStyle = opt.bg; g.fillRect(0, 0, W, H);
+  const gr = g.createRadialGradient(W / 2, H * .45, 10, W / 2, H * .45, W * .55);
+  gr.addColorStop(0, opt.glow); gr.addColorStop(1, opt.bg); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'lighter';
+  // network: up to 2 nearest neighbours via grid hash
+  const cell = 12, grid = new Map();
+  pts.forEach((p, i) => { const k = `${(p.x / cell) | 0},${(p.y / cell) | 0}`; (grid.get(k) || grid.set(k, []).get(k)).push(i); });
+  g.lineWidth = 0.6;
+  pts.forEach((p, i) => {
+    const cx = (p.x / cell) | 0, cy = (p.y / cell) | 0; const near = [];
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (const j of grid.get(`${cx + dx},${cy + dy}`) || []) {
+      if (j <= i) continue; const q = pts[j]; const dd = (q.x - p.x) ** 2 + (q.y - p.y) ** 2; if (dd < 140) near.push([dd, q]);
+    }
+    near.sort((a, b) => a[0] - b[0]).slice(0, 2).forEach(([, q]) => {
+      const c = opt.ramp ? colourFor(opt, p) : mixRgb(hex(opt.line[0]), hex(opt.line[1]), p.s);
+      g.strokeStyle = rgba(c, 0.22); g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.stroke();
+    });
+  });
+  // particles: core + faint halo
+  pts.forEach((p) => {
+    const c = colourFor(opt, p); const rad = 0.9 + Math.pow(p.z, 3) * 1.4;
+    g.fillStyle = rgba(c, 0.18); g.beginPath(); g.arc(p.x, p.y, rad * 2.4, 0, Math.PI * 2); g.fill();
+    g.fillStyle = rgba(c, 0.95); g.beginPath(); g.arc(p.x, p.y, rad, 0, Math.PI * 2); g.fill();
+  });
+  g.globalCompositeOperation = 'source-over';
+}
+
+function chips(name) {
+  const opt = OPTIONS[name]; const el = document.querySelector(`[data-chips="${name}"]`);
+  const list = [['bg', opt.bg], ['glow', opt.glow], ...(opt.ramp ? opt.ramp.map((c) => ['', c]) : opt.mix.map(([c, w]) => [`${Math.round(w * 100)}%`, c]))];
+  el.innerHTML = list.map(([l, c]) => `<span class="chip"><i style="background:${c}"></i>${c}${l ? ' ' + l : ''}</span>`).join('');
+}
+
+document.fonts.load('700 200px "Space Grotesk"').then(() => {
+  const pts = samplePoints(1200, 340);
+  document.querySelectorAll('canvas[data-opt]').forEach((cv) => { draw(cv, cv.dataset.opt, pts); chips(cv.dataset.opt); });
+  document.documentElement.dataset.ready = 'true';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,718 @@
+/* ============ Tokens ============ */
+:root {
+  --bg: #050914;
+  --bg-raise: #0a1222;
+  --text: #eaf6ff;
+  --text-dim: rgba(234, 246, 255, 0.62);
+  --text-faint: rgba(234, 246, 255, 0.38);
+  --line: rgba(114, 207, 255, 0.14);
+  --secondary: #72cfff;
+  --accent: #49a8ff;
+  --font: 'Space Grotesk', system-ui, sans-serif;
+  --gutter: clamp(20px, 5vw, 72px);
+  /* Section colour journey (option A, "Sunset journey"): cool → warm down the page.
+     Every value clears 6.7:1 on --bg. The hero keeps the CONNECT blue. */
+  --sec-about: #818cf8;
+  --sec-about-2: #a5b4fc;
+  --sec-approach: #a78bfa;
+  --sec-approach-2: #c4b5fd;
+  --sec-expertise: #e879f9;
+  --sec-expertise-2: #f0abfc;
+  --sec-work: #fb7185;
+  --sec-work-2: #fda4af;
+  --sec-contact: #fbbf24;
+  --sec-contact-2: #fb923c;
+  --max: 1320px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--secondary);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ============ Hero (CONNECT) ============ */
+.hero {
+  position: relative;
+  height: 100vh;
+  height: 100svh; /* stable on mobile browsers with collapsing URL bars */
+  min-height: 480px;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.hero__stage {
+  position: absolute;
+  inset: 0;
+}
+
+.hero__stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* vertical swipes scroll the page; taps, holds and horizontal drags go to the piece */
+  touch-action: pan-y;
+  cursor: crosshair;
+  outline: none;
+}
+
+/* Soft fade into the content below */
+.hero::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 18%;
+  background: linear-gradient(to bottom, rgba(5, 9, 20, 0), var(--bg));
+  pointer-events: none;
+}
+
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: max(84px, calc(env(safe-area-inset-bottom) + 72px));
+  transform: translateX(-50%);
+  z-index: 2;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text-faint);
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  transition: opacity 1.2s ease 2.5s;
+}
+
+.is-ready .hint {
+  opacity: 1;
+}
+
+.hint.is-hidden {
+  opacity: 0;
+  transition: opacity 0.8s ease 0s;
+}
+
+.scroll-cue {
+  position: absolute;
+  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--text-faint);
+}
+
+.scroll-cue__line {
+  width: 1px;
+  height: 28px;
+  background: linear-gradient(var(--secondary), #818cf8 60%, transparent);
+  animation: cue 2.4s ease-in-out infinite;
+  transform-origin: top;
+}
+
+@keyframes cue {
+  0%, 100% { transform: scaleY(0.3); opacity: 0.4; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+
+@media (max-width: 520px) {
+  .hint {
+    font-size: 9px;
+    letter-spacing: 0.14em;
+  }
+}
+
+/* ============ Ghost-writing transition (prototype) ============ */
+/* The particle canvas stays pinned behind the page while it writes the About heading */
+.ghost-on .hero__stage {
+  position: fixed;
+  inset: 0;
+}
+/* The hero's bottom fade would dim particles flying through it */
+.ghost-on .hero::after {
+  display: none;
+}
+/* Ghost-written headings must not slide in: particles land on their exact positions */
+.reveal-ready.ghost-on .split__left {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+/* Give the last section room to scroll its heading into reading position */
+.ghost-on .split--contact {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+/* The pinned canvas is positioned, so the footer must be too, or it would sit underneath */
+.ghost-on .footer {
+  position: relative;
+}
+
+/* ============ Split sections ============ */
+.sections {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.split {
+  --sec: var(--secondary);
+  --sec-2: var(--secondary);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(32px, 6vw, 96px);
+  padding: clamp(80px, 12vw, 160px) 0;
+  border-top: 1px solid var(--line);
+}
+
+.split:first-child {
+  border-top: 0;
+}
+
+#about { --sec: var(--sec-about); --sec-2: var(--sec-about-2); }
+#approach { --sec: var(--sec-approach); --sec-2: var(--sec-approach-2); }
+#expertise { --sec: var(--sec-expertise); --sec-2: var(--sec-expertise-2); }
+#work { --sec: var(--sec-work); --sec-2: var(--sec-work-2); }
+#contact { --sec: var(--sec-contact); --sec-2: var(--sec-contact-2); }
+
+/* Soft glow in the section's hue, top right */
+.split::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: calc(var(--gutter) * -1);
+  width: min(70vw, 760px);
+  height: min(70vw, 620px);
+  /* closest-side: the glow reaches zero before any edge of its box, so no hard border */
+  background: radial-gradient(closest-side, var(--sec) 0%, transparent 100%);
+  opacity: 0.14;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* One highlighted word per heading */
+.split__title .hl {
+  font-style: normal;
+  color: var(--sec);
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .split__title .hl {
+    background: linear-gradient(90deg, var(--sec), var(--sec-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+.split__left {
+  align-self: start;
+  position: sticky;
+  top: clamp(32px, 8vh, 96px);
+}
+
+.split__index {
+  margin: 0 0 20px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--sec);
+}
+
+.split__title {
+  margin: 0;
+  font-size: clamp(34px, 4.6vw, 64px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.split__right {
+  max-width: 64ch;
+  font-size: clamp(16px, 1.15vw, 18px);
+  line-height: 1.7;
+  color: var(--text-dim);
+}
+
+.split__right > p {
+  margin: 0 0 1.2em;
+}
+
+.lead {
+  font-size: clamp(20px, 1.8vw, 26px);
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.split__right h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+/* About: facts */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin: 40px 0 0;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.facts dt {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.facts dd {
+  margin: 6px 0 0;
+  color: var(--text);
+}
+
+/* Approach: numbered steps */
+.steps {
+  list-style: none;
+  counter-reset: step;
+  margin: 40px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.steps li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  padding: 22px 0;
+  border-top: 1px solid var(--line);
+}
+
+.steps li::before {
+  content: counter(step, decimal-leading-zero);
+  grid-row: span 2;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sec);
+  padding-top: 2px;
+}
+
+.steps p {
+  margin: 0;
+}
+
+/* Expertise: skill columns */
+.skills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  margin-top: 40px;
+}
+
+.skills__group {
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.skills ul {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.skills li {
+  padding: 6px 0;
+}
+
+/* Work list */
+.work {
+  list-style: none;
+  margin: 40px 0 0;
+  padding: 0;
+}
+
+.work__item {
+  border-top: 1px solid var(--line);
+  padding: 24px 0;
+}
+
+.work__item:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.work__link {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  align-items: baseline;
+  gap: 16px;
+  text-decoration: none;
+}
+
+.work__year {
+  font-size: 13px;
+  color: var(--text-faint);
+}
+
+.work__name {
+  font-size: clamp(18px, 1.6vw, 22px);
+  font-weight: 700;
+  color: var(--text);
+  transition: color 0.25s ease, transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.work__meta {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+  text-align: right;
+}
+
+.work__link:hover .work__name,
+.work__link:focus-visible .work__name {
+  color: var(--sec);
+  transform: translateX(6px);
+}
+
+.work__desc {
+  margin: 8px 0 0 80px;
+  font-size: 15px;
+}
+
+/* Contact */
+.contact__email {
+  display: inline-block;
+  margin: 12px 0 32px;
+  font-size: clamp(26px, 3.4vw, 48px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  text-decoration: none;
+  background: linear-gradient(90deg, var(--sec), var(--sec-2)) 0 100% / 0 2px no-repeat;
+  transition: background-size 0.4s ease, color 0.25s ease;
+}
+
+.contact__email:hover,
+.contact__email:focus-visible {
+  color: var(--sec);
+  background-size: 100% 2px;
+}
+
+.contact__links {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin: 0;
+  padding: 0;
+}
+
+.contact__links a {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--text-dim);
+  transition: color 0.2s ease;
+}
+
+.contact__links a:hover,
+.contact__links a:focus-visible {
+  color: var(--sec);
+}
+
+/* Solar system under the contact section */
+.solar {
+  grid-column: 1 / -1;
+  position: relative;
+  height: clamp(300px, 48vh, 560px);
+  margin-top: clamp(8px, 2vw, 24px);
+}
+
+.solar__label {
+  position: absolute;
+  left: var(--x, 0);
+  top: var(--y, 0);
+  transform: translate(-50%, calc(-100% - 14px));
+  padding: 6px 10px;
+  border: 1px solid color-mix(in srgb, var(--c, #eaf6ff) 50%, transparent);
+  border-radius: 4px;
+  background: rgba(5, 9, 20, 0.85);
+  color: var(--c, #eaf6ff);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Keyboard / screen-reader access to the same links the planets offer */
+.solar__nav {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 18px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.solar__nav a {
+  color: var(--text-dim);
+  text-decoration: none;
+}
+
+.solar__nav:focus-within,
+.solar__static ~ .solar__nav {
+  opacity: 1;
+}
+
+.solar__static {
+  display: block;
+  width: 100%;
+  height: calc(100% - 28px);
+}
+
+/* Still version (reduced motion / no WebGL): same deep-space backdrop in CSS */
+.solar--static::before {
+  content: '';
+  position: absolute;
+  inset: -12% -8%;
+  background:
+    radial-gradient(ellipse 22% 26% at 50% 45%, rgba(245, 165, 36, 0.16), transparent 70%),
+    radial-gradient(ellipse 34% 40% at 38% 40%, rgba(42, 30, 102, 0.35), transparent 75%),
+    radial-gradient(ellipse 55% 60% at 50% 48%, #0e2552 0%, #040a1c 55%, transparent 100%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Contact text sticks at the same height as the heading, so the two columns stay
+   aligned while the solar system plays underneath (desktop; phones stack normally) */
+@media (min-width: 861px) {
+  .ghost-on .split--contact .split__right {
+    position: sticky;
+    top: clamp(32px, 8vh, 96px);
+    align-self: start;
+  }
+}
+
+/* With the solar system, the contact section ends closer to the footer */
+.ghost-on .split--contact {
+  padding-bottom: clamp(24px, 4vw, 48px);
+}
+
+/* Footer */
+.footer {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 32px var(--gutter) max(32px, env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--text-faint);
+}
+
+.footer p {
+  margin: 0;
+}
+
+.footer a {
+  text-decoration: none;
+}
+
+.footer a:hover {
+  color: var(--secondary);
+}
+
+/* ============ Scroll reveal (enabled by JS) ============ */
+.reveal-ready .split__left,
+.reveal-ready .split__right {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.reveal-ready .split__right {
+  transition-delay: 0.12s;
+}
+
+.reveal-ready .split.is-visible .split__left,
+.reveal-ready .split.is-visible .split__right {
+  opacity: 1;
+  transform: none;
+}
+
+/* ============ Responsive ============ */
+@media (max-width: 860px) {
+  .split {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .split__left {
+    position: static;
+  }
+
+  .facts,
+  .skills {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .work__link {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .work__meta {
+    text-align: left;
+  }
+
+  .work__desc {
+    margin-left: 0;
+  }
+}
+
+/* ============ WebGL fallback ============ */
+.fallback {
+  display: none;
+  position: absolute;
+  inset: 0;
+  place-items: center;
+  text-align: center;
+  padding: 24px;
+  background: radial-gradient(ellipse at 50% 45%, #151744 0%, var(--bg) 70%);
+}
+
+.is-fallback .fallback {
+  display: grid;
+}
+
+.is-fallback .hint {
+  display: none;
+}
+
+.fallback__word {
+  margin: 0;
+  font-size: clamp(48px, 14vw, 200px);
+  font-weight: 700;
+  letter-spacing: 0.035em;
+  color: var(--text);
+  text-shadow: 0 0 24px rgba(73, 168, 255, 0.35);
+}
+
+.fallback__note {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+/* ============ Debug ============ */
+.debug-panel {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  margin: 0;
+  padding: 10px 12px;
+  font: 11px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--secondary);
+  background: rgba(5, 9, 20, 0.8);
+  border: 1px solid rgba(114, 207, 255, 0.2);
+  border-radius: 6px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* ============ Reduced motion ============ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .hint,
+  .work__name,
+  .contact__email {
+    transition: none;
+  }
+
+  .scroll-cue__line {
+    animation: none;
+  }
+
+  .reveal-ready .split__left,
+  .reveal-ready .split__right {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
